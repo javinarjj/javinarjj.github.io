@@ -1,0 +1,2913 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <script src="inner.js"></script>
+  <style>html.dark { color-scheme: dark; } @media (max-width: 960px) { .pageLayout { grid-template-columns: minmax(0, 1fr) !important; } .pageLayout > *, .box { min-width: 0; max-width: 100%; } .leftSide { order: -1; } .settingsSide { order: 2; } } .beside .settingsSide { display: none; } .beside .pageLayout { display: grid !important; grid-template-columns: minmax(0, 1fr) 250px !important; } .beside .leftSide { order: 0; } .beside :is(.stationList, .queueList) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .beside .serviceList { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff dashboard</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="static/images/abclogo.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="static/images/abclogo.png" />
+
+  <link rel="shortcut icon" href="static/images/abclogo.png" />
+
+  <link rel="apple-touch-icon" href="static/images/abclogo.png" />
+
+  <link rel="icon" sizes="192x192" href="static/images/abclogo.png" />
+
+  <meta name="theme-color" content="#0e9db2" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --line: #e2e6ed;
+      --text: #1a2332;
+      --subtext: #6b7a8d;
+      --blue: #1a6fd4;
+      --blue-light: #e8f1fb;
+      --green: #0d9e6e;
+      --green-light: #e6f7f2;
+      --green-line: #7dd4b8;
+      --orange: #c47a15;
+      --orange-light: #fef6e7;
+      --violet: #6b4fc8;
+      --violet-light: #f0edfb;
+      --red: #d94040;
+      --red-light: #fdf0f0;
+      --red-line: #f5b5b5;
+      --radius: 14px;
+      --small-radius: 8px;
+    }
+
+    html.dark {
+      --bg: #0f1923;
+      --card: #1a2535;
+      --line: #2a3a50;
+      --text: #e8edf3;
+      --subtext: #6b7f96;
+      --blue: #3b8fe8;
+      --blue-light: #1a2e45;
+      --green: #14b87e;
+      --green-light: #0d2820;
+      --green-line: #1a5c42;
+      --orange: #d48b20;
+      --orange-light: #1e1500;
+      --violet: #8b6fd4;
+      --violet-light: #1e1a35;
+      --red: #e85555;
+      --red-light: #2a1515;
+      --red-line: #5a2525;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html:not(.light) {
+        --bg: #0f1923;
+        --card: #1a2535;
+        --line: #2a3a50;
+        --text: #e8edf3;
+        --subtext: #6b7f96;
+        --blue: #3b8fe8;
+        --blue-light: #1a2e45;
+        --green: #14b87e;
+        --green-light: #0d2820;
+        --green-line: #1a5c42;
+        --orange: #d48b20;
+        --orange-light: #1e1500;
+        --violet: #8b6fd4;
+        --violet-light: #1e1a35;
+        --red: #e85555;
+        --red-light: #2a1515;
+        --red-line: #5a2525;
+      }
+    }
+
+    html,
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+      font-size: 14px;
+      overflow-x: hidden;
+    }
+
+    #toastBox {
+      position: fixed;
+      top: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      pointer-events: none;
+    }
+
+    .toastMessage {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      min-width: 260px;
+      max-width: 420px;
+      pointer-events: auto;
+      border: 1px solid transparent;
+      opacity: 0;
+      transform: translateY(-12px);
+      transition:
+        opacity 0.22s ease,
+        transform 0.22s ease;
+    }
+
+    .toastMessage.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toastMessage.hide {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+
+    .toastIcon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+      font-style: normal;
+    }
+
+    .toastMessage.success {
+      background: var(--green-light);
+      border-color: var(--green-line);
+      color: var(--green);
+    }
+
+    .toastMessage.success .toastIcon {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .toastMessage.error {
+      background: var(--red-light);
+      border-color: var(--red-line);
+      color: var(--red);
+    }
+
+    .toastMessage.error .toastIcon {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .toastMessage.info {
+      background: var(--blue-light);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .toastMessage.info .toastIcon {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .toastMessage.warn {
+      background: var(--orange-light);
+      border-color: var(--orange);
+      color: var(--orange);
+    }
+
+    .toastMessage.warn .toastIcon {
+      background: var(--orange);
+      color: #fff;
+    }
+
+    .headerBar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding: 0.65rem 1.5rem;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .headerLeft,
+    .headerRight {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .roleTag {
+      background: var(--blue);
+      color: #fff;
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .clinicTitle {
+      font-size: clamp(1rem, 1.8vw, 1.25rem);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .dateTag {
+      font-size: 0.75rem;
+      color: var(--subtext);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 0.35rem 0.9rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .themeSwitch {
+      position: relative;
+      width: 64px;
+      height: 32px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .themeSwitch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .themeBg {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      background: #f0c040;
+      border: 1.5px solid #d4a800;
+      cursor: pointer;
+      transition:
+        background 0.3s ease,
+        border-color 0.3s ease;
+      overflow: hidden;
+    }
+
+    .sunIcon,
+    .moonIcon {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .sunIcon {
+      left: 7px;
+      opacity: 1;
+    }
+
+    .moonIcon {
+      right: 7px;
+      opacity: 0;
+    }
+
+    .themeBall {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.22);
+      transition:
+        transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background 0.25s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .themeSwitch input:checked~.themeBg {
+      background: #1a2e45;
+      border-color: #2a3a50;
+    }
+
+    .themeSwitch input:checked~.sunIcon {
+      opacity: 0;
+    }
+
+    .themeSwitch input:checked~.moonIcon {
+      opacity: 1;
+    }
+
+    .themeSwitch input:checked~.themeBall {
+      transform: translateX(32px);
+      background: #c8d8f0;
+    }
+
+    .themeSwitch input:focus-visible~.themeBg {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .summaryRow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+    }
+
+    @media (max-width: 600px) {
+      .summaryRow {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 0.85rem 1rem;
+      }
+    }
+
+    .summaryCard {
+      background: var(--bg);
+      border-radius: var(--small-radius);
+      padding: 0.55rem 0.8rem;
+      text-align: center;
+    }
+
+    .summaryLabel {
+      font-size: 0.6rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--subtext);
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .summaryValue {
+      font-size: 1.75rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .totalCard .summaryValue {
+      color: var(--blue);
+    }
+
+    .waitingCard .summaryValue {
+      color: var(--orange);
+    }
+
+    .servingCard .summaryValue {
+      color: var(--violet);
+    }
+
+    .doneCard .summaryValue {
+      color: var(--green);
+    }
+
+    .pageLayout {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr) 320px;
+      gap: 0.9rem;
+      padding: 0.9rem 1.5rem;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .pageLayout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 1180px) and (min-width: 961px) {
+      .pageLayout {
+        grid-template-columns: 280px minmax(0, 1fr) 280px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .pageLayout {
+        padding: 1rem;
+        gap: 1rem;
+      }
+    }
+
+    .settingsSide,
+    .leftSide,
+    .rightSide {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+
+    .boxTitle {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--subtext);
+      margin-bottom: 0.75rem;
+    }
+
+    .logoManager {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .logoUploadRow {
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr);
+      gap: 0.65rem;
+      align-items: center;
+      padding: 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: var(--small-radius);
+      background: var(--bg);
+    }
+
+    .logoPreview {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: contain;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 4px;
+    }
+
+    .logoUploadInfo {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .logoUploadInfo strong {
+      font-size: 0.78rem;
+    }
+
+    .logoUploadInfo input {
+      width: 100%;
+      font-size: 0.72rem;
+    }
+
+    .serviceList {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    @media (max-width: 860px) {
+      .serviceList {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .serviceList {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .serviceBtn {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.8rem 0.9rem;
+      border-radius: var(--radius);
+      border: 2px solid transparent;
+      background: var(--bg);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      width: 100%;
+      transition:
+        border-color 0.18s,
+        background 0.18s,
+        transform 0.15s;
+    }
+
+    .serviceBtn:hover {
+      transform: translateY(-2px);
+    }
+
+    .serviceBtn:active {
+      transform: scale(0.97);
+    }
+
+    .serviceEmoji {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      padding: 4px;
+    }
+
+    .serviceSticker {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .stationTitleRow,
+    .queueTitleRow {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .stationSticker,
+    .queueSticker {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .serviceBtn strong {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .consultBtn {
+      border-color: #b5d4f4;
+    }
+
+    .consultBtn .serviceEmoji {
+      background: var(--blue-light);
+    }
+
+    .consultBtn:hover {
+      background: var(--blue-light);
+      border-color: var(--blue);
+    }
+
+    .assessmentBtn {
+      border-color: #f0cf82;
+    }
+
+    .assessmentBtn .serviceEmoji {
+      background: var(--orange-light);
+    }
+
+    .assessmentBtn:hover {
+      background: var(--orange-light);
+      border-color: var(--orange);
+    }
+
+    .animalBiteBtn {
+      border-color: #f5b5b5;
+    }
+
+    .animalBiteBtn .serviceEmoji {
+      background: var(--red-light);
+    }
+
+    .animalBiteBtn:hover {
+      background: var(--red-light);
+      border-color: var(--red);
+    }
+
+    .treatmentBtn {
+      border-color: #d4b8f5;
+    }
+
+    .treatmentBtn .serviceEmoji {
+      background: var(--violet-light);
+    }
+
+    .treatmentBtn:hover {
+      background: var(--violet-light);
+      border-color: var(--violet);
+    }
+
+    html.dark .consultBtn strong {
+      color: #85b7eb;
+    }
+
+    html.dark .assessmentBtn strong {
+      color: #d48b20;
+    }
+
+    html.dark .animalBiteBtn strong {
+      color: #e85555;
+    }
+
+    html.dark .treatmentBtn strong {
+      color: #afa9ec;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html:not(.light) .consultBtn strong {
+        color: #85b7eb;
+      }
+
+      html:not(.light) .assessmentBtn strong {
+        color: #d48b20;
+      }
+
+      html:not(.light) .animalBiteBtn strong {
+        color: #e85555;
+      }
+
+      html:not(.light) .treatmentBtn strong {
+        color: #afa9ec;
+      }
+    }
+
+    .priorityBox {
+      margin-top: 0.85rem;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0.85rem;
+    }
+
+    .priorityTitle {
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--subtext);
+      margin-bottom: 0.65rem;
+    }
+
+    .priorityOptions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 760px) {
+      .priorityOptions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .priorityOption {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      border: 1px solid var(--line);
+      border-radius: var(--small-radius);
+      padding: 0.55rem 0.6rem;
+      cursor: pointer;
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .priorityOption input {
+      accent-color: var(--blue);
+    }
+
+    .priorityHint {
+      margin-top: 0.55rem;
+      color: var(--subtext);
+      font-size: 0.74rem;
+      line-height: 1.4;
+    }
+
+    .stationList {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(170px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .stationBox {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .stationTop h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stationType {
+      font-size: 0.72rem;
+      color: var(--subtext);
+      margin-top: 2px;
+    }
+
+    .stationTicket .ticketNo {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--blue);
+      line-height: 1;
+    }
+
+    .stationTicket .ticketInfo {
+      font-size: 0.72rem;
+      color: var(--subtext);
+      margin-top: 3px;
+    }
+
+    .stationEmpty {
+      font-size: 0.82rem;
+      color: var(--subtext);
+      padding: 0.4rem 0;
+      font-style: italic;
+    }
+
+    .stationButtons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.42rem 0.65rem;
+      border-radius: var(--small-radius);
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition:
+        background 0.15s,
+        color 0.15s,
+        border-color 0.15s,
+        transform 0.1s,
+        filter 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btnMain {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    .btnMain:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+
+    .btnOutline {
+      background: transparent;
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .btnOutline:hover:not(:disabled) {
+      background: var(--blue-light);
+    }
+
+    .btnDone {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    .btnDone:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+
+    .btnLight {
+      background: transparent;
+      color: var(--subtext);
+      border-color: var(--line);
+    }
+
+    .btnLight:hover:not(:disabled) {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .ticketBox {
+      background: var(--bg);
+      border: 2px dashed var(--line);
+      border-radius: var(--radius);
+      padding: 1.25rem 0.9rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.28rem;
+      margin-bottom: 0.65rem;
+      min-height: 130px;
+    }
+
+    .ticketBox.active {
+      border-style: solid;
+      border-color: var(--green);
+      background: var(--green-light);
+    }
+
+    .ticketSmallText {
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--subtext);
+      font-weight: 600;
+    }
+
+    .ticketBigText {
+      font-size: clamp(2.25rem, 4vw, 3rem);
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .ticketBigText.pop {
+      animation: popTicket 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes popTicket {
+      from {
+        opacity: 0;
+        transform: scale(0.82);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .ticketBox.active .ticketBigText {
+      color: var(--green);
+    }
+
+    .ticketServiceText {
+      font-size: 0.85rem;
+      color: var(--subtext);
+      font-weight: 500;
+    }
+
+    .ticketHelpText {
+      font-size: 0.75rem;
+      color: var(--subtext);
+      margin-top: 0.2rem;
+      line-height: 1.5;
+      max-width: 220px;
+    }
+
+    .ticketBox.active .ticketHelpText {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .clearBtn {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border-radius: var(--small-radius);
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--subtext);
+      transition:
+        background 0.15s,
+        color 0.15s,
+        transform 0.1s;
+    }
+
+    .clearBtn:hover:not(:disabled) {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .clearBtn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .clearBtn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .queueList {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .queueCard {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0.9rem;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .queueTop {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.7rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .queueTop h3 {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .queueSub {
+      font-size: 0.68rem;
+      color: var(--subtext);
+      margin-top: 0.18rem;
+    }
+
+    .queueCount {
+      min-width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--orange-light);
+      border: 1px solid var(--orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--orange);
+      line-height: 1;
+    }
+
+    .queueNext {
+      font-size: 0.72rem;
+      color: var(--subtext);
+    }
+
+    .queueNext strong {
+      display: block;
+      color: var(--text);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+
+    .queueTags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .queueBadge {
+      background: var(--blue-light);
+      color: var(--blue);
+      border: 1px solid var(--blue);
+      border-radius: 999px;
+      padding: 0.18rem 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .queueBadge.empty {
+      background: var(--card);
+      color: var(--subtext);
+      border-color: var(--line);
+    }
+
+    .emptyText {
+      font-size: 0.82rem;
+      color: var(--subtext);
+      text-align: center;
+      padding: 1rem;
+      font-style: italic;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .modalOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+
+    .modalCard {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .modalTitle {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+
+    .modalText {
+      font-size: 0.85rem;
+      color: var(--subtext);
+      margin-bottom: 0.9rem;
+    }
+
+    .modalInput {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: var(--small-radius);
+      padding: 0.65rem 0.75rem;
+      font-size: 0.9rem;
+      outline: none;
+      margin-bottom: 0.45rem;
+    }
+
+    .modalInput:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(26, 111, 212, 0.12);
+    }
+
+    .modalError {
+      min-height: 1rem;
+      font-size: 0.78rem;
+      color: var(--red);
+      margin-bottom: 0.8rem;
+    }
+
+    .modalButtons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+    }
+
+    .modalCard {
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.24);
+    }
+
+    #changePinModal .modalCard,
+    #pinModal .modalCard {
+      max-width: 420px;
+    }
+
+    #changePinModal .modalInput,
+    #pinModal .modalInput {
+      letter-spacing: 0.18em;
+      font-weight: 700;
+    }
+
+    #changePinModal .modalText,
+    #pinModal .modalText {
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1280px) {
+      .queueList {
+        grid-template-columns: repeat(2, minmax(180px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .queueList {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 1280px) {
+      .priorityBox {
+        margin-top: 0.85rem;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 0.85rem;
+      }
+
+      .priorityTitle {
+        font-size: 0.66rem;
+        font-weight: 800;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: var(--subtext);
+        margin-bottom: 0.65rem;
+      }
+
+      .priorityOptions {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+
+      @media (max-width: 760px) {
+        .priorityOptions {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .priorityOption {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        border: 1px solid var(--line);
+        border-radius: var(--small-radius);
+        padding: 0.55rem 0.6rem;
+        cursor: pointer;
+        background: var(--card);
+        color: var(--text);
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .priorityOption input {
+        accent-color: var(--blue);
+      }
+
+      .priorityHint {
+        margin-top: 0.55rem;
+        color: var(--subtext);
+        font-size: 0.74rem;
+        line-height: 1.4;
+      }
+
+      .stationList {
+        grid-template-columns: repeat(2, minmax(190px, 1fr));
+      }
+    }
+
+    @media (min-width: 1440px) {
+      .pageLayout {
+        grid-template-columns: 320px minmax(0, 1fr) 340px;
+      }
+
+      .priorityBox {
+        margin-top: 0.85rem;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 0.85rem;
+      }
+
+      .priorityTitle {
+        font-size: 0.66rem;
+        font-weight: 800;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: var(--subtext);
+        margin-bottom: 0.65rem;
+      }
+
+      .priorityOptions {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+
+      @media (max-width: 760px) {
+        .priorityOptions {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .priorityOption {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        border: 1px solid var(--line);
+        border-radius: var(--small-radius);
+        padding: 0.55rem 0.6rem;
+        cursor: pointer;
+        background: var(--card);
+        color: var(--text);
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .priorityOption input {
+        accent-color: var(--blue);
+      }
+
+      .priorityHint {
+        margin-top: 0.55rem;
+        color: var(--subtext);
+        font-size: 0.74rem;
+        line-height: 1.4;
+      }
+
+      .stationList {
+        grid-template-columns: repeat(4, minmax(185px, 1fr));
+      }
+    }
+
+    @media (max-height: 820px) and (min-width: 961px) {
+      .headerBar {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+      }
+
+      .summaryRow {
+        padding-top: 0.55rem;
+        padding-bottom: 0.55rem;
+      }
+
+      .summaryValue {
+        font-size: 1.55rem;
+      }
+
+      .pageLayout {
+        gap: 0.75rem;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+      }
+
+      .settingsSide,
+      .leftSide,
+      .rightSide {
+        gap: 0.75rem;
+      }
+
+      .box {
+        padding: 0.85rem;
+      }
+
+      .serviceBtn {
+        padding: 0.65rem 0.8rem;
+      }
+
+      .ticketBox {
+        min-height: 112px;
+        padding: 1rem 0.75rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="toastBox"></div>
+
+  <header class="headerBar">
+    <div class="headerLeft">
+      <div class="roleTag">Receptionist</div>
+      <div>
+        <div class="clinicTitle">Animal Bite Center</div>
+      </div>
+    </div>
+
+    <div class="headerRight">
+      <div class="dateTag" id="todayDate">---</div>
+      <button id="openChangePinBtn" class="btn btnOutline" type="button"
+        style="padding: 0.42rem 0.75rem; font-size: 0.72rem">
+        Change PIN
+      </button>
+
+      <label class="themeSwitch" title="Toggle dark mode" aria-label="Toggle dark mode">
+        <input type="checkbox" id="themeToggle" />
+        <span class="themeBg"></span>
+
+        <svg class="sunIcon" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="4" fill="#7a4f00" />
+          <g stroke="#7a4f00" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="2" x2="12" y2="5" />
+            <line x1="12" y1="19" x2="12" y2="22" />
+            <line x1="2" y1="12" x2="5" y2="12" />
+            <line x1="19" y1="12" x2="22" y2="12" />
+            <line x1="4.93" y1="4.93" x2="7.05" y2="7.05" />
+            <line x1="16.95" y1="16.95" x2="19.07" y2="19.07" />
+            <line x1="19.07" y1="4.93" x2="16.95" y2="7.05" />
+            <line x1="7.05" y1="16.95" x2="4.93" y2="19.07" />
+          </g>
+        </svg>
+
+        <svg class="moonIcon" viewBox="0 0 24 24" fill="none">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" fill="#c8d8f0" stroke="#8ab0d8" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+
+        <span class="themeBall"></span>
+      </label>
+    </div>
+  </header>
+
+  <div class="summaryRow">
+    <div class="summaryCard totalCard">
+      <div class="summaryLabel">Total Today</div>
+      <div class="summaryValue" id="totalCount">0</div>
+    </div>
+
+    <div class="summaryCard waitingCard">
+      <div class="summaryLabel">Waiting</div>
+      <div class="summaryValue" id="waitingCount">0</div>
+    </div>
+
+    <div class="summaryCard servingCard">
+      <div class="summaryLabel">Being Served</div>
+      <div class="summaryValue" id="servingCount">0</div>
+    </div>
+
+    <div class="summaryCard doneCard">
+      <div class="summaryLabel">Completed</div>
+      <div class="summaryValue" id="doneCount">0</div>
+    </div>
+  </div>
+
+  <div class="pageLayout">
+    <div class="settingsSide">
+      <div class="box">
+        <div class="boxTitle">Logo settings</div>
+        <div class="logoManager" id="logoManager">
+          <div class="logoUploadRow">
+            <img class="logoPreview" id="headerLogoPreview" src="static/images/abclogo.png"
+              alt="Header Logo Preview" />
+            <div class="logoUploadInfo">
+              <strong>Display Header Logo</strong>
+              <input type="file" accept="image/*" data-logo-type="header" />
+            </div>
+          </div>
+
+          <div class="logoUploadRow">
+            <img class="logoPreview" data-logo-preview="assessment" src="static/images/assessment.svg"
+              alt="Assessment Logo Preview" />
+            <div class="logoUploadInfo">
+              <strong>Assessment Sticker Logo</strong>
+              <input type="file" accept="image/*" data-logo-type="service" data-service="assessment" />
+            </div>
+          </div>
+
+          <div class="logoUploadRow">
+            <img class="logoPreview" data-logo-preview="animal_bite" src="static/images/animal_bite.svg"
+              alt="Animal Bite Logo Preview" />
+            <div class="logoUploadInfo">
+              <strong>Animal Bite Sticker Logo</strong>
+              <input type="file" accept="image/*" data-logo-type="service" data-service="animal_bite" />
+            </div>
+          </div>
+
+          <div class="logoUploadRow">
+            <img class="logoPreview" data-logo-preview="consultation" src="static/images/consultation.svg"
+              alt="Consultation Logo Preview" />
+            <div class="logoUploadInfo">
+              <strong>Consultation Sticker Logo</strong>
+              <input type="file" accept="image/*" data-logo-type="service" data-service="consultation" />
+            </div>
+          </div>
+
+          <div class="logoUploadRow">
+            <img class="logoPreview" data-logo-preview="treatment" src="static/images/treatment.svg"
+              alt="Treatment Logo Preview" />
+            <div class="logoUploadInfo">
+              <strong>Treatment Sticker Logo</strong>
+              <input type="file" accept="image/*" data-logo-type="service" data-service="treatment" />
+            </div>
+          </div>
+
+          <button id="resetLogoBtn" class="btn btnLight" type="button">Reset Default Logos</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="boxTitle">Display header font</div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.6rem">
+          <label class="priorityHint" for="headerTitleInput" style="margin: 0">
+            Header text shown on the TV display
+          </label>
+          <input id="headerTitleInput" class="modalInput" type="text" maxlength="80" value="Mercel Health Care Clinic"
+            placeholder="Enter header text" style="margin-bottom: 0" />
+
+          <label class="priorityHint" for="headerFontSelect" style="margin: 0">
+            Change the font style of the TV display header text
+          </label>
+
+          <select id="headerFontSelect" class="modalInput">
+            <option value="Segoe UI">Segoe UI</option>
+            <option value="Arial">Arial</option>
+            <option value="Verdana">Verdana</option>
+            <option value="Tahoma">Tahoma</option>
+            <option value="Trebuchet MS">Trebuchet MS</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Courier New">Courier New</option>
+            <option value="Impact">Impact</option>
+            <option value="Comic Sans MS">Comic Sans MS</option>
+          </select>
+
+          <label class="priorityHint" for="headerFontSizeInput" style="margin: 0">
+            Header text size in pixels (px)
+          </label>
+          <input id="headerFontSizeInput" class="modalInput" type="number" min="24" max="180" step="1" value="104"
+            placeholder="Example: 104" style="margin-bottom: 0" />
+
+          <button id="headerFontSaveBtn" class="btn btnMain" type="button">
+            Update Header
+          </button>
+        </div>
+      </div>
+
+      
+    </div>
+
+    <div class="leftSide">
+      <div class="box">
+        <div class="boxTitle">Issue queue number</div>
+        <div class="serviceList">
+          <button class="serviceBtn assessmentBtn" data-service="assessment">
+            <div class="serviceEmoji"><img class="serviceSticker" data-service-logo="assessment"
+                src="static/images/assessment.svg" alt="Assessment Logo" /></div>
+            <strong>Assessment</strong>
+          </button>
+
+          <button class="serviceBtn animalBiteBtn" data-service="animal_bite">
+            <div class="serviceEmoji"><img class="serviceSticker" data-service-logo="animal_bite"
+                src="static/images/animal_bite.svg" alt="Animal Bite Logo" /></div>
+            <strong>Animal Bite</strong>
+          </button>
+
+          <button class="serviceBtn consultBtn" data-service="consultation">
+            <div class="serviceEmoji"><img class="serviceSticker" data-service-logo="consultation"
+                src="static/images/consultation.svg" alt="Consultation Logo" /></div>
+            <strong>Consultation</strong>
+          </button>
+
+          <button class="serviceBtn treatmentBtn" data-service="treatment">
+            <div class="serviceEmoji"><img class="serviceSticker" data-service-logo="treatment"
+                src="static/images/treatment.svg" alt="Treatment Logo" /></div>
+            <strong>Treatment</strong>
+          </button>
+        </div>
+
+        <div class="priorityBox">
+          <div class="priorityTitle">Priority lane</div>
+          <div class="priorityOptions">
+            <label class="priorityOption">
+              <input type="radio" name="priorityCategory" value="" checked />
+              <span>Regular</span>
+            </label>
+            <label class="priorityOption">
+              <input type="radio" name="priorityCategory" value="second_dose" />
+              <span>2nd Dose</span>
+            </label>
+            <label class="priorityOption">
+              <input type="radio" name="priorityCategory" value="pwd" />
+              <span>PWD</span>
+            </label>
+            <label class="priorityOption">
+              <input type="radio" name="priorityCategory" value="senior" />
+              <span>Senior Citizen</span>
+            </label>
+          </div>
+          <div class="priorityHint">
+            Priority order: 2nd Dose first, then PWD or Senior Citizen. Ticket
+            numbers still follow the normal sequence.
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="boxTitle">Station controls</div>
+        <div id="stationArea" class="stationList">
+          <div style="
+                color: var(--subtext);
+                font-size: 0.82rem;
+                font-style: italic;
+              ">
+            Loading stations…
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="boxTitle">Waiting queue</div>
+        <div id="queueArea" class="queueList">
+          <div class="emptyText">Loading…</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rightSide">
+      <div class="box">
+        <div class="boxTitle">Queue number issued</div>
+        <div id="ticketArea" class="ticketBox">
+          <div class="ticketSmallText">Waiting for selection</div>
+          <div class="ticketBigText">---</div>
+          <div class="ticketServiceText">Please choose a service</div>
+          <div class="ticketHelpText">
+            Watch the display screen for your number
+          </div>
+        </div>
+        <button id="clearTicketBtn" class="clearBtn" disabled>Clear</button>
+      </div>
+
+      <div class="box">
+        <div class="boxTitle">YouTube playlist</div>
+        <div style="display: flex; flex-direction: column; gap: 0.7rem">
+          <input type="url" id="playlistInput" class="modalInput" placeholder="Paste YouTube playlist link"
+            autocomplete="off" style="margin-bottom: 0" />
+          <button id="playlistUploadBtn" class="btn btnMain" type="button">
+            Upload
+          </button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="boxTitle">Entertainment control</div>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem">
+          <div style="display: grid; grid-template-columns: 1fr; gap: 0.45rem">
+            <label class="priorityOption"><input type="radio" name="entertainmentMode" value="youtube" checked />
+              <span>YouTube Playlist</span></label>
+            <label class="priorityOption"><input type="radio" name="entertainmentMode" value="video" /> <span>Uploaded
+                Local Videos</span></label>
+            <label class="priorityOption"><input type="radio" name="entertainmentMode" value="slideshow" /> <span>Photo
+                Slideshow</span></label>
+          </div>
+          <input id="localMediaInput" class="modalInput" type="file" accept="video/*,image/*" multiple
+            style="margin-bottom:0" />
+          <button id="localMediaUploadBtn" class="btn btnMain" type="button">Upload Local Media</button>
+          <div id="localMediaList"
+            style="display:flex; flex-direction:column; gap:0.35rem; font-size:0.75rem; color:var(--subtext)">
+            No uploaded media yet.
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="boxTitle">Footer message</div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.6rem">
+          <textarea id="footerMessageInput" class="modalInput" placeholder="Enter footer message..."
+            style="min-height: 80px; resize: none"></textarea>
+
+          <button id="footerSaveBtn" class="btn btnMain">
+            Update Footer
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="kioskAlert" style="display: none"></div>
+  <div id="staffAlert" style="display: none"></div>
+
+  <div id="pinModal" class="modalOverlay hidden">
+    <div class="modalCard">
+      <div class="modalTitle">Admin Login</div>
+      <div class="modalText">Enter Admin PIN Number</div>
+      <input type="password" id="pinInput" class="modalInput" placeholder="Enter PIN" autocomplete="off"
+        inputmode="numeric" pattern="[0-9]*" maxlength="12" />
+      <div id="pinError" class="modalError"></div>
+      <div class="modalButtons">
+        <button type="button" id="pinCancelBtn" class="btn btnLight">
+          Cancel
+        </button>
+        <button type="button" id="pinSubmitBtn" class="btn btnMain">
+          Login
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="changePinModal" class="modalOverlay hidden">
+    <div class="modalCard">
+      <div class="modalTitle">Change Admin PIN</div>
+      <div class="modalText">Enter and confirm your new admin PIN.</div>
+      <input type="password" id="changePinInput" class="modalInput" placeholder="New Admin PIN" autocomplete="off"
+        inputmode="numeric" pattern="[0-9]*" maxlength="12" />
+      <input type="password" id="changePinConfirmInput" class="modalInput" placeholder="Confirm New Admin PIN"
+        autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="12" />
+      <div id="changePinError" class="modalError"></div>
+      <div class="modalButtons">
+        <button type="button" id="changePinCancelBtn" class="btn btnLight">
+          Cancel
+        </button>
+        <button type="button" id="changePinBtn" class="btn btnMain">
+          Save PIN
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="static/app.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var one = function (selector) {
+        return document.querySelector(selector);
+      };
+
+      var many = function (selector) {
+        return Array.from(document.querySelectorAll(selector));
+      };
+
+      function safeText(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (char) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          }[char];
+        });
+      }
+
+      function getServiceName(service) {
+        var names = {
+          assessment: "Assessment",
+          animal_bite: "Animal Bite",
+          consultation: "Consultation",
+          treatment: "Treatment",
+        };
+
+        return names[service] || service || "";
+      }
+
+      function getPriorityLabel(priority) {
+        var names = {
+          second_dose: "2nd Dose",
+          pwd: "PWD",
+          senior: "Senior Citizen",
+        };
+
+        return names[priority] || "";
+      }
+
+      function getSelectedPriorityCategory() {
+        var selected = document.querySelector(
+          'input[name="priorityCategory"]:checked',
+        );
+        return selected ? selected.value : "";
+      }
+
+      function formatTime(value) {
+        if (!value) return "";
+
+        var date = new Date(value);
+        if (isNaN(date.getTime())) return value;
+
+        return date.toLocaleTimeString([], {
+          hour: "numeric",
+          minute: "2-digit",
+        });
+      }
+
+      function getSavedToken() {
+        try {
+          return localStorage.getItem("clinic_queue_token") || "";
+        } catch (error) {
+          return "";
+        }
+      }
+
+      function clearLoginData() {
+        try {
+          localStorage.removeItem("clinic_queue_token");
+          localStorage.removeItem("clinic_queue_role");
+        } catch (error) { }
+      }
+
+      function getHeaders() {
+        var token = getSavedToken();
+        return token ? { Authorization: "Bearer " + token } : {};
+      }
+
+      async function getRequest(url) {
+        var response;
+
+        try {
+          response = await fetch(url, {
+            headers: getHeaders(),
+          });
+        } catch (error) {
+          throw new Error("Network error — check connection.");
+        }
+
+        if (response.status === 401) {
+          clearLoginData();
+
+          try {
+            response = await fetch(url);
+          } catch (error) {
+            throw new Error("Network error — check connection.");
+          }
+        }
+
+        var text = await response.text();
+        var data = {};
+
+        try {
+          data = text ? JSON.parse(text) : {};
+        } catch (error) { }
+
+        if (!response.ok) {
+          throw new Error(data.error || "Error " + response.status);
+        }
+
+        return data;
+      }
+
+      async function postRequest(url, body, needsLogin) {
+        var headers = {
+          "Content-Type": "application/json",
+        };
+
+        if (needsLogin !== false) {
+          headers = Object.assign(headers, getHeaders());
+        }
+
+        var response;
+
+        try {
+          response = await fetch(url, {
+            method: "POST",
+            headers: headers,
+            body: JSON.stringify(body || {}),
+          });
+        } catch (error) {
+          throw new Error("Network error — check connection.");
+        }
+
+        if (response.status === 401 && needsLogin !== false) {
+          clearLoginData();
+          throw new Error("Login required.");
+        }
+
+        var text = await response.text();
+        var data = {};
+
+        try {
+          data = text ? JSON.parse(text) : {};
+        } catch (error) { }
+
+        if (!response.ok) {
+          throw new Error(data.error || "Error " + response.status);
+        }
+
+        return data;
+      }
+
+      function keepNumbersOnly(input) {
+        if (!input) return;
+
+        input.addEventListener("input", function () {
+          var cleaned = String(input.value || "").replace(/\D/g, "");
+          if (input.value !== cleaned) {
+            input.value = cleaned;
+          }
+        });
+
+        input.addEventListener("paste", function (event) {
+          event.preventDefault();
+          var text = "";
+          if (event.clipboardData && event.clipboardData.getData) {
+            text = event.clipboardData.getData("text") || "";
+          }
+          input.value = String(text).replace(/\D/g, "");
+        });
+      }
+
+      function openPinModal() {
+        return new Promise(function (resolve) {
+          var modal = one("#pinModal");
+          var input = one("#pinInput");
+          var submitBtn = one("#pinSubmitBtn");
+          var cancelBtn = one("#pinCancelBtn");
+          var errorBox = one("#pinError");
+          var busy = false;
+
+          if (!modal || !input || !submitBtn || !errorBox) {
+            resolve(false);
+            return;
+          }
+
+          keepNumbersOnly(input);
+          modal.classList.remove("hidden");
+          input.value = "";
+          errorBox.textContent = "";
+          submitBtn.disabled = false;
+
+          if (cancelBtn) {
+            cancelBtn.classList.add("hidden");
+            cancelBtn.disabled = true;
+          }
+
+          setTimeout(function () {
+            input.focus();
+          }, 30);
+
+          function closeModal() {
+            modal.classList.add("hidden");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Login";
+            submitBtn.removeEventListener("click", submitPin);
+            input.removeEventListener("keydown", handleKeydown);
+            resolve(true);
+          }
+
+          async function submitPin() {
+            if (busy) return;
+
+            var pin = String(input.value || "").trim();
+
+            if (!pin) {
+              errorBox.textContent = "PIN is required.";
+              input.focus();
+              return;
+            }
+
+            busy = true;
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Checking...";
+            errorBox.textContent = "";
+
+            try {
+              var login = await postRequest(
+                "/api/staff/login",
+                { pin: pin },
+                false,
+              );
+
+              try {
+                localStorage.setItem("clinic_queue_token", login.token);
+                localStorage.setItem(
+                  "clinic_queue_role",
+                  login.role || "admin",
+                );
+              } catch (error) { }
+
+              showToast(
+                "success",
+                "Logged in as " + String(login.role || "admin").toUpperCase(),
+              );
+              closeModal();
+            } catch (error) {
+              clearLoginData();
+              errorBox.textContent = error.message || "Invalid PIN.";
+              input.value = "";
+              input.focus();
+            } finally {
+              busy = false;
+              submitBtn.disabled = false;
+              submitBtn.textContent = "Login";
+            }
+          }
+
+          function handleKeydown(event) {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              submitPin();
+            }
+
+            if (event.key === "Escape") {
+              event.preventDefault();
+              errorBox.textContent = "Admin login is required.";
+              input.focus();
+            }
+          }
+
+          submitBtn.addEventListener("click", submitPin);
+          input.addEventListener("keydown", handleKeydown);
+        });
+      }
+
+      async function checkStaffLogin() {
+        var token = getSavedToken();
+
+        if (token) {
+          try {
+            var session = await getRequest(
+              "/api/staff/session?token=" + encodeURIComponent(token),
+            );
+            try {
+              localStorage.setItem(
+                "clinic_queue_role",
+                session.role || "admin",
+              );
+            } catch (error) { }
+            return true;
+          } catch (error) {
+            clearLoginData();
+          }
+        }
+
+        return await openPinModal();
+      }
+
+      function speakTicket(ticketNumber, action) { }
+
+      var dayNames = [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+      ];
+      var monthNames = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+
+      (function showTodayDate() {
+        var now = new Date();
+        var dateHolder = one("#todayDate");
+
+        if (dateHolder) {
+          dateHolder.textContent =
+            dayNames[now.getDay()] +
+            ", " +
+            monthNames[now.getMonth()] +
+            " " +
+            now.getDate() +
+            ", " +
+            now.getFullYear();
+        }
+      })();
+
+      var htmlTag = document.documentElement;
+      var themeToggle = one("#themeToggle");
+
+      function setTheme(isDark) {
+        htmlTag.classList.toggle("dark", isDark);
+        htmlTag.classList.toggle("light", !isDark);
+        if (themeToggle) themeToggle.checked = isDark;
+      }
+
+      var savedTheme = "";
+      try {
+        savedTheme = localStorage.getItem("theme") || "";
+      } catch (error) { }
+
+      if (savedTheme === "dark") {
+        setTheme(true);
+      } else if (savedTheme === "light") {
+        setTheme(false);
+      } else if (themeToggle) {
+        themeToggle.checked = window.matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches;
+      }
+
+      if (themeToggle) {
+        themeToggle.addEventListener("change", function () {
+          setTheme(themeToggle.checked);
+          try {
+            localStorage.setItem(
+              "theme",
+              themeToggle.checked ? "dark" : "light",
+            );
+          } catch (error) { }
+        });
+      }
+
+      var toastIcons = {
+        success: "✓",
+        error: "✕",
+        info: "i",
+        warn: "!",
+      };
+
+      function showToast(type, message) {
+        var toastBox = one("#toastBox");
+        if (!toastBox) return;
+
+        var toast = document.createElement("div");
+        toast.className = "toastMessage " + type;
+        toast.innerHTML =
+          '<em class="toastIcon">' +
+          (toastIcons[type] || "i") +
+          "</em><span>" +
+          safeText(message) +
+          "</span>";
+        toastBox.appendChild(toast);
+
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            toast.classList.add("show");
+          });
+        });
+
+        setTimeout(function () {
+          toast.classList.remove("show");
+          toast.classList.add("hide");
+          toast.addEventListener(
+            "transitionend",
+            function () {
+              if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+              }
+            },
+            { once: true },
+          );
+        }, 3500);
+      }
+
+      ["#kioskAlert", "#staffAlert"].forEach(function (selector) {
+        var alertBox = one(selector);
+        if (!alertBox) return;
+
+        new MutationObserver(function () {
+          if (alertBox.classList.contains("hidden")) return;
+
+          var type = alertBox.classList.contains("success")
+            ? "success"
+            : alertBox.classList.contains("error")
+              ? "error"
+              : "info";
+
+          var message = (alertBox.textContent || "").trim();
+          if (message) {
+            showToast(type, message);
+            alertBox.classList.add("hidden");
+          }
+        }).observe(alertBox, {
+          attributes: true,
+          childList: true,
+          characterData: true,
+          subtree: true,
+        });
+      });
+
+      var SERVICE_LOGOS = {
+        assessment: "static/images/assessment.svg",
+        animal_bite: "static/images/animal_bite.svg",
+        consultation: "static/images/consultation.svg",
+        treatment: "static/images/treatment.svg",
+      };
+      var DISPLAY_HEADER_LOGO = "static/images/abclogo.png";
+
+      function normalizeServiceKey(value) {
+        var text = String(value || "").toLowerCase().replace(/[\s-]+/g, "_");
+        if (text.includes("animal") || text.includes("bite")) return "animal_bite";
+        if (text.includes("assess")) return "assessment";
+        if (text.includes("consult")) return "consultation";
+        if (text.includes("treat")) return "treatment";
+        return text;
+      }
+
+      function serviceLogoHTML(service, label, className) {
+        var key = normalizeServiceKey(service || label);
+        var src = SERVICE_LOGOS[key] || "static/images/abclogo.png";
+        return '<img class="' + (className || "serviceSticker") + '" src="' + safeText(src) + '" alt="' + safeText(label || key || "Service") + ' Logo" />';
+      }
+
+      function applyLogoSettings(logos) {
+        logos = logos || {};
+        if (logos.header) DISPLAY_HEADER_LOGO = logos.header;
+        if (logos.services) {
+          Object.keys(logos.services).forEach(function (key) {
+            if (logos.services[key]) SERVICE_LOGOS[key] = logos.services[key];
+          });
+        }
+
+        Object.keys(SERVICE_LOGOS).forEach(function (key) {
+          many('[data-service-logo="' + key + '"]').forEach(function (img) {
+            img.src = SERVICE_LOGOS[key];
+          });
+          many('[data-logo-preview="' + key + '"]').forEach(function (img) {
+            img.src = SERVICE_LOGOS[key];
+          });
+        });
+
+        var headerPreview = one("#headerLogoPreview");
+        if (headerPreview) headerPreview.src = DISPLAY_HEADER_LOGO;
+      }
+
+      async function uploadLogoFile(input) {
+        var file = input && input.files && input.files[0];
+        if (!file) return;
+
+        var form = new FormData();
+        form.append("file", file);
+        form.append("logo_type", input.getAttribute("data-logo-type") || "");
+        form.append("service", input.getAttribute("data-service") || "");
+
+        input.disabled = true;
+        try {
+          var response = await fetch("/api/logos/upload", {
+            method: "POST",
+            body: form,
+          });
+          var result = await response.json().catch(function () {
+            return {};
+          });
+          if (!response.ok) throw new Error(result.error || "Logo upload failed.");
+          applyLogoSettings(result);
+          await loadState();
+          showToast("success", "Logo updated.");
+        } catch (error) {
+          showToast("error", error.message);
+        } finally {
+          input.value = "";
+          input.disabled = false;
+        }
+      }
+
+      var allStations = [];
+
+      function updateSummary(data) {
+        var totals = data.totals || {};
+
+        function putValue(id, value) {
+          var element = one("#" + id);
+          if (element) element.textContent = value || 0;
+        }
+
+        putValue("totalCount", totals.created);
+        putValue("waitingCount", totals.waiting);
+        putValue("servingCount", totals.active);
+        putValue("doneCount", totals.completed);
+      }
+
+      function drawQueue(summary) {
+        var queueArea = one("#queueArea");
+        if (!queueArea) return;
+
+        if (!summary || !summary.length) {
+          queueArea.innerHTML =
+            '<div class="emptyText">No waiting queue yet.</div>';
+          return;
+        }
+
+        queueArea.innerHTML = summary
+          .map(function (item) {
+            var nextTickets =
+              item.next_up && item.next_up.length
+                ? item.next_up
+                  .map(function (ticket) {
+                    return (
+                      '<span class="queueBadge">' +
+                      safeText(ticket) +
+                      "</span>"
+                    );
+                  })
+                  .join("")
+                : '<span class="queueBadge empty">None</span>';
+
+            return (
+              "" +
+              '<div class="queueCard">' +
+              '<div class="queueTop">' +
+              "<div>" +
+              '<div class="queueTitleRow">' +
+              serviceLogoHTML(item.service || item.label, item.label, "queueSticker") +
+              "<h3>" +
+              safeText(item.label) +
+              "</h3>" +
+              "</div>" +
+              '<p class="queueSub">Waiting patients</p>' +
+              "</div>" +
+              '<div class="queueCount">' +
+              (item.waiting_count || 0) +
+              "</div>" +
+              "</div>" +
+              '<div class="queueNext">' +
+              "<strong>Next in line:</strong>" +
+              '<div class="queueTags">' +
+              nextTickets +
+              "</div>" +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      function guessStationService(name, ticket) {
+        if (ticket && ticket.service) return getServiceName(ticket.service);
+
+        var lowerName = String(name || "").toLowerCase();
+
+        if (lowerName.includes("assessment")) return "Assessment";
+        if (lowerName.includes("animal") || lowerName.includes("bite"))
+          return "Animal Bite";
+        if (lowerName.includes("consult")) return "Consultation";
+        if (lowerName.includes("treatment")) return "Treatment";
+
+        return "";
+      }
+
+      function drawStations(data) {
+        allStations = data.stations || [];
+
+        var stationArea = one("#stationArea");
+        if (!stationArea) return;
+
+        if (!allStations.length) {
+          stationArea.innerHTML =
+            '<div style="color:var(--subtext);font-size:.82rem;font-style:italic;">No stations configured.</div>';
+          return;
+        }
+
+        stationArea.innerHTML = allStations
+          .map(function (station) {
+            var activeTicket = station.ticket;
+            var stationId = safeText(station.station || "");
+            var serviceLabel = safeText(
+              station.service_label ||
+              guessStationService(
+                station.station || station.label,
+                activeTicket,
+              ),
+            );
+
+            return (
+              "" +
+              '<div class="stationBox">' +
+              '<div class="stationTop">' +
+              '<div class="stationTitleRow">' +
+              serviceLogoHTML(station.service || station.station || station.label, station.label, "stationSticker") +
+              "<h3>" +
+              safeText(station.label || "") +
+              "</h3>" +
+              "</div>" +
+              '<div class="stationType">' +
+              serviceLabel +
+              "</div>" +
+              "</div>" +
+              (activeTicket
+                ? '<div class="stationTicket">' +
+                '<div class="ticketNo">' +
+                safeText(activeTicket.ticket_code) +
+                "</div>" +
+                '<div class="ticketInfo">Now serving • Called ' +
+                safeText(formatTime(activeTicket.called_at) || "--") +
+                "</div>" +
+                "</div>"
+                : '<div class="stationEmpty">No patient being served</div>') +
+              '<div class="stationButtons">' +
+              '<button class="btn btnMain" data-action="call-next" data-station="' +
+              stationId +
+              '">Call Next</button>' +
+              '<button class="btn btnOutline" data-action="recall" data-station="' +
+              stationId +
+              '">Recall</button>' +
+              '<button class="btn btnDone" data-action="complete" data-station="' +
+              stationId +
+              '">Complete</button>' +
+              '<button class="btn btnLight" data-action="skip" data-station="' +
+              stationId +
+              '">Skip</button>' +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      function updatePage(data) {
+        data = data || {};
+        if (data.logos) applyLogoSettings(data.logos);
+        updateSummary(data);
+        drawQueue(data.summary || []);
+        drawStations(data);
+      }
+
+      async function loadState() {
+        try {
+          var data = await getRequest("/api/state");
+          updatePage(data);
+        } catch (error) {
+          console.warn("State fetch error:", error);
+        }
+      }
+
+      function renderEntertainmentControls(entertainment) {
+        entertainment = entertainment || {};
+        var playlistInput = one("#playlistInput");
+        if (playlistInput && entertainment.youtube_playlist_url) {
+          playlistInput.value = entertainment.youtube_playlist_url;
+        }
+
+        var mode = entertainment.clock_only ? "clock" : entertainment.mode || "youtube";
+        many('input[name="entertainmentMode"]').forEach(function (input) {
+          input.checked = input.value === mode;
+        });
+
+        var list = one("#localMediaList");
+        var media = Array.isArray(entertainment.media) ? entertainment.media : [];
+        if (list) {
+          if (!media.length) {
+            list.innerHTML = "No uploaded media yet.";
+          } else {
+            list.innerHTML = media
+              .map(function (item) {
+                return (
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:.45rem;border:1px solid var(--line);border-radius:8px;padding:.4rem .5rem;background:var(--bg)">' +
+                  '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+                  (item.type === "image" ? "🖼️ " : "🎬 ") +
+                  safeText(item.name || item.url || "Media") +
+                  "</span>" +
+                  '<button class="btn btnLight" style="padding:.22rem .45rem;font-size:.68rem" data-delete-media="' +
+                  safeText(item.id || "") +
+                  '">Delete</button>' +
+                  "</div>"
+                );
+              })
+              .join("");
+          }
+        }
+      }
+
+      async function loadPlaylistValue() {
+        try {
+          var data = await getRequest("/api/state");
+          if (data && data.entertainment) renderEntertainmentControls(data.entertainment);
+        } catch (error) { }
+      }
+
+      document.addEventListener("error", function (event) {
+        var img = event.target;
+        if (img && img.tagName === "IMG" && (img.classList.contains("serviceSticker") || img.classList.contains("stationSticker") || img.classList.contains("queueSticker"))) {
+          img.onerror = null;
+          img.src = "static/images/abclogo.png";
+        }
+      }, true);
+
+      loadState();
+      loadPlaylistValue();
+      setTimeout(function () {
+        checkStaffLogin().catch(function (error) {
+          showToast("error", error.message);
+        });
+      }, 120);
+
+      (function connectEvents() {
+        var events = new EventSource("/events");
+
+        events.addEventListener("state", function (event) {
+          try {
+            var liveState = JSON.parse(event.data);
+            updatePage(liveState);
+            if (liveState.entertainment) renderEntertainmentControls(liveState.entertainment);
+          } catch (error) { }
+        });
+
+        events.onerror = function () {
+          events.close();
+          setTimeout(connectEvents, 2000);
+        };
+      })();
+
+      var stationArea = one("#stationArea");
+
+      if (stationArea) {
+        stationArea.addEventListener("click", async function (event) {
+          var button = event.target.closest("[data-action]");
+          if (!button) return;
+
+          var action = button.getAttribute("data-action");
+          var station = button.getAttribute("data-station");
+
+          if (!action || !station) return;
+
+          button.disabled = true;
+
+          try {
+            var allowed = await checkStaffLogin();
+            if (!allowed) {
+              button.disabled = false;
+              return;
+            }
+
+            var result = await postRequest(
+              "/api/stations/" + action,
+              { station: station },
+              true,
+            );
+            showToast(
+              "success",
+              (result.ticket_code || "Ticket") + " updated successfully.",
+            );
+
+            await loadState();
+          } catch (error) {
+            showToast("error", error.message);
+          } finally {
+            button.disabled = false;
+          }
+        });
+      }
+
+      many(".serviceBtn").forEach(function (button) {
+        button.addEventListener("click", async function () {
+          try {
+            var ticket = await postRequest(
+              "/api/tickets",
+              {
+                service: button.dataset.service,
+                priority_category: getSelectedPriorityCategory(),
+              },
+              false,
+            );
+            var ticketArea = one("#ticketArea");
+
+            if (ticketArea) {
+              ticketArea.innerHTML =
+                '<div class="ticketSmallText">Your queue number</div>' +
+                '<div class="ticketBigText">' +
+                safeText(ticket.ticket_code) +
+                "</div>" +
+                '<div class="ticketServiceText">' +
+                safeText(getServiceName(ticket.service)) +
+                (ticket.priority_label
+                  ? " • Priority: " + safeText(ticket.priority_label)
+                  : "") +
+                "</div>" +
+                '<div class="ticketHelpText">Please wait until your number is called on the display</div>';
+            }
+
+            var clearBtn = one("#clearTicketBtn");
+            if (clearBtn) clearBtn.disabled = false;
+
+            showToast(
+              "success",
+              "Queue number issued: " +
+              ticket.ticket_code +
+              (ticket.priority_label
+                ? " (" + ticket.priority_label + ")"
+                : ""),
+            );
+          } catch (error) {
+            showToast("error", error.message);
+          }
+        });
+      });
+
+      many('#logoManager input[type="file"]').forEach(function (input) {
+        input.addEventListener("change", function () {
+          uploadLogoFile(input);
+        });
+      });
+
+      var resetLogoBtn = one("#resetLogoBtn");
+      if (resetLogoBtn) {
+        resetLogoBtn.addEventListener("click", async function () {
+          resetLogoBtn.disabled = true;
+          try {
+            var result = await postRequest("/api/logos/reset", {}, false);
+            applyLogoSettings(result);
+            await loadState();
+            showToast("success", "Default logos restored.");
+          } catch (error) {
+            showToast("error", error.message);
+          } finally {
+            resetLogoBtn.disabled = false;
+          }
+        });
+      }
+
+      var playlistUploadBtn = one("#playlistUploadBtn");
+      if (playlistUploadBtn) {
+        playlistUploadBtn.addEventListener("click", async function () {
+          var playlistInput = one("#playlistInput");
+          var playlistURL = playlistInput ? playlistInput.value.trim() : "";
+
+          if (!playlistURL) {
+            showToast("error", "Please paste a YouTube playlist link.");
+            return;
+          }
+
+          playlistUploadBtn.disabled = true;
+
+          try {
+            var result = await postRequest(
+              "/api/entertainment/youtube",
+              { url: playlistURL },
+              false,
+            );
+
+            if (playlistInput && result.youtube_playlist_url) {
+              playlistInput.value = result.youtube_playlist_url;
+            }
+
+            showToast("success", "YouTube playlist updated.");
+          } catch (error) {
+            showToast("error", error.message);
+          } finally {
+            playlistUploadBtn.disabled = false;
+          }
+        });
+      }
+
+      many('input[name="entertainmentMode"]').forEach(function (input) {
+        input.addEventListener("change", async function () {
+          if (!input.checked) return;
+          try {
+            var result = await postRequest(
+              "/api/entertainment/mode",
+              { mode: input.value },
+              false,
+            );
+            renderEntertainmentControls(result);
+            showToast("success", "Entertainment display set to " + input.value + ".");
+          } catch (error) {
+            showToast("error", error.message);
+            await loadPlaylistValue();
+          }
+        });
+      });
+
+      var localMediaUploadBtn = one("#localMediaUploadBtn");
+      if (localMediaUploadBtn) {
+        localMediaUploadBtn.addEventListener("click", async function () {
+          var input = one("#localMediaInput");
+          var files = input && input.files ? Array.from(input.files) : [];
+          if (!files.length) {
+            showToast("error", "Please choose local video or photo files.");
+            return;
+          }
+
+          localMediaUploadBtn.disabled = true;
+          try {
+            for (var i = 0; i < files.length; i++) {
+              var form = new FormData();
+              form.append("file", files[i]);
+              var response = await fetch("/api/entertainment/upload", {
+                method: "POST",
+                body: form,
+              });
+              var result = await response.json().catch(function () {
+                return {};
+              });
+              if (!response.ok) {
+                throw new Error(result.error || "Upload failed.");
+              }
+              renderEntertainmentControls(result);
+            }
+            if (input) input.value = "";
+            showToast("success", "Local media uploaded.");
+          } catch (error) {
+            showToast("error", error.message);
+          } finally {
+            localMediaUploadBtn.disabled = false;
+          }
+        });
+      }
+
+      var localMediaList = one("#localMediaList");
+      if (localMediaList) {
+        localMediaList.addEventListener("click", async function (event) {
+          var btn = event.target.closest("[data-delete-media]");
+          if (!btn) return;
+          btn.disabled = true;
+          try {
+            var result = await postRequest(
+              "/api/entertainment/media/delete",
+              { id: btn.getAttribute("data-delete-media") },
+              false,
+            );
+            renderEntertainmentControls(result);
+            showToast("success", "Media deleted.");
+          } catch (error) {
+            showToast("error", error.message);
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      }
+
+      var openChangePinBtn = one("#openChangePinBtn");
+      var changePinModal = one("#changePinModal");
+      var changePinBtn = one("#changePinBtn");
+      var changePinCancelBtn = one("#changePinCancelBtn");
+
+      function closeChangePinModal() {
+        if (changePinModal) changePinModal.classList.add("hidden");
+        var pinInput = one("#changePinInput");
+        var confirmInput = one("#changePinConfirmInput");
+        var errorBox = one("#changePinError");
+        if (pinInput) pinInput.value = "";
+        if (confirmInput) confirmInput.value = "";
+        if (errorBox) errorBox.textContent = "";
+      }
+
+      if (openChangePinBtn) {
+        openChangePinBtn.addEventListener("click", async function () {
+          try {
+            var allowed = await checkStaffLogin();
+            if (!allowed) return;
+
+            if (changePinModal) {
+              changePinModal.classList.remove("hidden");
+              setTimeout(function () {
+                var pinInput = one("#changePinInput");
+                var confirmInput = one("#changePinConfirmInput");
+                keepNumbersOnly(pinInput);
+                keepNumbersOnly(confirmInput);
+                if (pinInput) pinInput.focus();
+              }, 30);
+            }
+          } catch (error) {
+            showToast("error", error.message);
+          }
+        });
+      }
+
+      if (changePinCancelBtn) {
+        changePinCancelBtn.addEventListener("click", closeChangePinModal);
+      }
+
+      if (changePinBtn) {
+        changePinBtn.addEventListener("click", async function () {
+          var pinInput = one("#changePinInput");
+          var confirmInput = one("#changePinConfirmInput");
+          var errorBox = one("#changePinError");
+          var newPIN = pinInput ? pinInput.value.trim() : "";
+          var confirmPIN = confirmInput ? confirmInput.value.trim() : "";
+
+          if (!newPIN) {
+            if (errorBox)
+              errorBox.textContent = "Please enter a new admin PIN.";
+            if (pinInput) pinInput.focus();
+            return;
+          }
+
+          if (!confirmPIN) {
+            if (errorBox)
+              errorBox.textContent = "Please confirm your new admin PIN.";
+            if (confirmInput) confirmInput.focus();
+            return;
+          }
+
+          if (newPIN !== confirmPIN) {
+            if (errorBox)
+              errorBox.textContent = "PIN confirmation does not match.";
+            if (confirmInput) {
+              confirmInput.value = "";
+              confirmInput.focus();
+            }
+            return;
+          }
+
+          changePinBtn.disabled = true;
+
+          try {
+            await postRequest(
+              "/api/admin/change-pin",
+              { new_pin: newPIN },
+              true,
+            );
+
+            closeChangePinModal();
+            showToast("success", "Admin PIN changed successfully.");
+          } catch (error) {
+            if (errorBox) errorBox.textContent = error.message;
+            showToast("error", error.message);
+          } finally {
+            changePinBtn.disabled = false;
+          }
+        });
+      }
+
+      var clockOnlyToggle = one("#clockOnlyToggle");
+
+      async function loadClockOnlyMode() {
+        try {
+          var data = await getRequest("/api/state");
+
+          if (
+            clockOnlyToggle &&
+            data &&
+            data.entertainment &&
+            typeof data.entertainment.clock_only !== "undefined"
+          ) {
+            clockOnlyToggle.checked = !!data.entertainment.clock_only;
+          }
+        } catch (error) { }
+      }
+
+      if (clockOnlyToggle) {
+        clockOnlyToggle.addEventListener("change", async function () {
+          clockOnlyToggle.disabled = true;
+
+          try {
+            await postRequest(
+              "/api/entertainment/clock-only",
+              { enabled: clockOnlyToggle.checked },
+              false,
+            );
+
+            showToast(
+              "success",
+              clockOnlyToggle.checked
+                ? "Clock Only enabled on idle display."
+                : "YouTube enabled on idle display.",
+            );
+          } catch (error) {
+            clockOnlyToggle.checked = !clockOnlyToggle.checked;
+            showToast("error", error.message);
+          } finally {
+            clockOnlyToggle.disabled = false;
+          }
+        });
+
+        loadClockOnlyMode();
+      }
+
+      var pinInput = one("#pinInput");
+      keepNumbersOnly(pinInput);
+
+      var changePinInput = one("#changePinInput");
+      var changePinConfirmInput = one("#changePinConfirmInput");
+      keepNumbersOnly(changePinInput);
+      keepNumbersOnly(changePinConfirmInput);
+
+      [changePinInput, changePinConfirmInput].forEach(function (input) {
+        if (!input) return;
+        input.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" && changePinBtn) {
+            changePinBtn.click();
+          }
+          if (event.key === "Escape") {
+            closeChangePinModal();
+          }
+        });
+      });
+
+      var clearTicketBtn = one("#clearTicketBtn");
+      if (clearTicketBtn) {
+        clearTicketBtn.addEventListener("click", function () {
+          var ticketArea = one("#ticketArea");
+
+          if (ticketArea) {
+            ticketArea.innerHTML =
+              '<div class="ticketSmallText">Waiting for selection</div>' +
+              '<div class="ticketBigText">---</div>' +
+              '<div class="ticketServiceText">Please choose a service</div>' +
+              '<div class="ticketHelpText">Watch the display screen for your number</div>';
+          }
+
+          this.disabled = true;
+        });
+      }
+
+      var ticketArea = one("#ticketArea");
+      if (ticketArea) {
+        new MutationObserver(function () {
+          var ticketText = ticketArea.querySelector(".ticketBigText");
+          var ticketValue = ticketText ? ticketText.textContent.trim() : "";
+          var hasTicket = ticketValue && ticketValue !== "---";
+
+          if (hasTicket && !ticketArea.classList.contains("active")) {
+            ticketArea.classList.add("active");
+            ticketText.classList.remove("pop");
+            void ticketText.offsetWidth;
+            ticketText.classList.add("pop");
+          }
+
+          if (!hasTicket) {
+            ticketArea.classList.remove("active");
+            if (ticketText) ticketText.classList.remove("pop");
+          }
+        }).observe(ticketArea, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+        });
+      }
+    })();
+
+    const footerInput = document.getElementById("footerMessageInput");
+    const footerSaveBtn = document.getElementById("footerSaveBtn");
+    const headerTitleInput = document.getElementById("headerTitleInput");
+    const headerFontSelect = document.getElementById("headerFontSelect");
+    const headerFontSizeInput = document.getElementById("headerFontSizeInput");
+    const headerFontSaveBtn = document.getElementById("headerFontSaveBtn");
+
+    async function loadDisplayTextSettings() {
+      const res = await fetch("/api/state", { cache: "no-store" });
+      const state = await res.json();
+
+      if (footerInput && state.footer_message) {
+        footerInput.value = state.footer_message;
+      }
+
+      if (headerTitleInput && state.header_title) {
+        headerTitleInput.value = state.header_title;
+      }
+
+      if (headerFontSelect && state.header_font) {
+        headerFontSelect.value = state.header_font;
+      }
+
+      if (headerFontSizeInput && state.header_font_size) {
+        headerFontSizeInput.value = state.header_font_size;
+      }
+    }
+
+    footerSaveBtn?.addEventListener("click", async () => {
+      const message = footerInput.value.trim();
+
+      await fetch("/api/footer-message", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ message }),
+      });
+
+      showToast("success", "Footer message updated.");
+    });
+
+    headerFontSaveBtn?.addEventListener("click", async () => {
+      const title = (headerTitleInput?.value || "Mercel Health Care Clinic").trim() || "Mercel Health Care Clinic";
+      const font = headerFontSelect.value;
+      let fontSize = parseInt(headerFontSizeInput?.value || "104", 10);
+      if (!Number.isFinite(fontSize)) fontSize = 104;
+      fontSize = Math.max(24, Math.min(180, fontSize));
+      if (headerFontSizeInput) headerFontSizeInput.value = fontSize;
+
+      await fetch("/api/header-font", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ title, font, font_size: fontSize }),
+      });
+
+      showToast("success", "Display header text, font, and size updated.");
+    });
+
+    loadDisplayTextSettings();
+  </script>
+</body>
+
+</html>
