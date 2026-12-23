@@ -1,3 +1,4 @@
+/* Demo shim: no network, no real accounts, links stay inside the demo. */
 (function () {
   window.__L = { pathname: '/', search: '', hash: '' };
   ['localStorage', 'sessionStorage'].forEach(function (k) {
@@ -21,7 +22,7 @@
     var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     var h = a.getAttribute('href');
     if (/^https?:/.test(h)) { a.target = '_blank'; a.rel = 'noopener'; return; }
-    if (/^(tel|mailto):/.test(h)) return;
+    if (/^(tel|mailto):/.test(h)) { e.preventDefault(); return; }
     var hash = /#(.+)$/.exec(h); var t = hash && document.getElementById(hash[1]);
     e.preventDefault(); if (t) t.scrollIntoView({ behavior: 'smooth' });
   });
@@ -30,27 +31,5 @@
 (function () {
   var items = { terms: true, privacy: true, medical: true, age: true, ai: true, photos: true, location: true, bitemap: true, notifs: true };
   localStorage.setItem('app_language', 'en'); localStorage.setItem('app_language_chosen', '1');
-  localStorage.setItem('consent:demo', JSON.stringify({ version: 1, updatedAt: new Date().toISOString(), lang: 'en', appVersion: '1.0.0', items: items }));
-})();
-
-if (window.top === window) addEventListener('DOMContentLoaded', function () {
-  var d = document.createElement('div'); d.textContent = 'Portfolio demo by Rolan Javiña. Nothing you enter here is sent.';
-  d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#111;color:#fff;font:14px/1.4 system-ui;padding:8px 14px;text-align:center';
-  document.body.appendChild(d);
-});
-
-(function () {
-  var st = document.createElement('style');
-  st.textContent = 'html{scrollbar-width:thin}@media(max-width:600px){html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}}';
-  document.head.appendChild(st);
-  window.open = function (u) { var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); return null; };
-  window.__note = function (t) {
-    var o = document.getElementById('demo-note') || document.createElement('div'); o.id = 'demo-note'; o.setAttribute('role', 'status'); o.textContent = t;
-    o.style.cssText = 'position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:99999;background:#111;color:#fff;font:500 15px/1.4 system-ui;padding:12px 18px;border-radius:8px;width:max-content;max-width:90vw;text-align:center';
-    document.body.appendChild(o); clearTimeout(window.__nt); window.__nt = setTimeout(function () { o.remove(); }, 3500);
-  };
-  addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href^="tel:"],a[href^="mailto:"]'); if (!a) return;
-    e.preventDefault(); window.__note('Portfolio demo. This would open ' + a.getAttribute('href').replace(/^(tel|mailto):/, ''));
-  }, true);
+  localStorage.setItem('consent:demo', JSON.stringify({ version: 2, updatedAt: new Date().toISOString(), lang: 'en', appVersion: '1.0.0', items: items }));
 })();
